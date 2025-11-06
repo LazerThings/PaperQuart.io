@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PaperQuart.io - Multiplayer Territory Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        #menu {
+            text-align: center;
+            padding: 40px;
+        }
+
+        h1 {
+            font-size: 48px;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 40px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .lobby-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .lobby-btn {
+            padding: 15px 40px;
+            font-size: 18px;
+            border: 4px solid #000;
+            border-radius: 50px;
+            background: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .lobby-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .lobby-btn.selected {
+            background: #333;
+            color: white;
+        }
+
+        input[type="text"] {
+            padding: 12px 20px;
+            font-size: 16px;
+            border: 4px solid #000;
+            border-radius: 50px;
+            width: 300px;
+            text-align: center;
+            outline: none;
+        }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .color-btn {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #000;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .color-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .color-btn.selected {
+            border-width: 6px;
+            box-shadow: 0 0 0 3px white, 0 0 0 7px #000;
+        }
+
+        .play-btn {
+            padding: 20px 60px;
+            font-size: 24px;
+            border: 5px solid #000;
+            border-radius: 50px;
+            background: #4CAF50;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 30px;
+            transition: all 0.2s;
+        }
+
+        .play-btn:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .play-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #gameContainer {
+            display: none;
+            position: relative;
+        }
+
+        #gameCanvas {
+            border: 5px solid #000;
+            display: block;
+            cursor: none;
+        }
+
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px 25px;
+            border: 4px solid #000;
+            border-radius: 25px;
+            font-weight: bold;
+        }
+
+        #score {
+            font-size: 24px;
+            color: #333;
+        }
+
+        #leaderboard {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px 25px;
+            border: 4px solid #000;
+            border-radius: 25px;
+            min-width: 200px;
+        }
+
+        .leaderboard-title {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .leaderboard-entry {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .player-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .player-color-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid #000;
+        }
+
+        #deathScreen {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px 60px;
+            border: 5px solid #000;
+            border-radius: 30px;
+            text-align: center;
+        }
+
+        .death-title {
+            font-size: 36px;
+            font-weight: bold;
+            color: #d32f2f;
+            margin-bottom: 20px;
+        }
+
+        .death-score {
+            font-size: 24px;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .respawn-btn {
+            padding: 15px 40px;
+            font-size: 20px;
+            border: 4px solid #000;
+            border-radius: 50px;
+            background: #4CAF50;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .respawn-btn:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div id="menu">
+        <h1>PaperQuart.io</h1>
+        <p class="subtitle">Conquer territory, avoid trails!</p>
+
+        <div class="section">
+            <div class="section-title">Choose Lobby</div>
+            <div class="lobby-buttons">
+                <button class="lobby-btn" onclick="selectLobby('lobby1')">Lobby 1</button>
+                <button class="lobby-btn" onclick="selectLobby('lobby2')">Lobby 2</button>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">Username</div>
+            <input type="text" id="usernameInput" placeholder="Enter your name" maxlength="20">
+        </div>
+
+        <div class="section">
+            <div class="section-title">Choose Color</div>
+            <div class="color-grid">
+                {% for color in colors %}
+                <div class="color-btn" style="background-color: {{ color }}" onclick="selectColor('{{ color }}')"></div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <button class="play-btn" onclick="startGame()" id="playBtn" disabled>PLAY</button>
+    </div>
+
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+        <div id="hud">
+            <div id="score">Territory: 0%</div>
+        </div>
+        <div id="leaderboard">
+            <div class="leaderboard-title">Leaderboard</div>
+            <div id="leaderboardList"></div>
+        </div>
+        <div id="deathScreen">
+            <div class="death-title">You were eliminated!</div>
+            <div class="death-score">Final Territory: <span id="finalScore">0</span>%</div>
+            <button class="respawn-btn" onclick="respawn()">RESPAWN</button>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let selectedLobby = null;
+        let selectedColor = null;
+        let username = '';
+        let ws = null;
+        let playerId = null;
+        let mapSize = 800;
+        let gameState = { players: [] };
+        let mouseX = 0;
+        let mouseY = 0;
+        let canvas, ctx;
+        let canvasOffsetX = 0;
+        let canvasOffsetY = 0;
+
+        // Select lobby
+        function selectLobby(lobbyId) {
+            selectedLobby = lobbyId;
+            document.querySelectorAll('.lobby-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+            checkCanPlay();
+        }
+
+        // Select color
+        function selectColor(color) {
+            selectedColor = color;
+            document.querySelectorAll('.color-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+            checkCanPlay();
+        }
+
+        // Check if user can play
+        function checkCanPlay() {
+            username = document.getElementById('usernameInput').value.trim();
+            const canPlay = selectedLobby && selectedColor && username;
+            document.getElementById('playBtn').disabled = !canPlay;
+        }
+
+        document.getElementById('usernameInput').addEventListener('input', checkCanPlay);
+
+        // Start game
+        async function startGame() {
+            document.getElementById('menu').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'block';
+
+            // Setup canvas
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+            canvas.width = 800;
+            canvas.height = 800;
+
+            const rect = canvas.getBoundingClientRect();
+            canvasOffsetX = rect.left;
+            canvasOffsetY = rect.top;
+
+            // Mouse tracking
+            canvas.addEventListener('mousemove', (e) => {
+                const rect = canvas.getBoundingClientRect();
+                mouseX = (e.clientX - rect.left) * (canvas.width / rect.width);
+                mouseY = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+                if (ws && ws.readyState === WebSocket.OPEN && playerId) {
+                    ws.send(JSON.stringify({
+                        type: 'move',
+                        x: mouseX,
+                        y: mouseY
+                    }));
+                }
+            });
+
+            // Connect to WebSocket
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws/${selectedLobby}`;
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => {
+                ws.send(JSON.stringify({
+                    type: 'join',
+                    username: username,
+                    color: selectedColor
+                }));
+            };
+
+            ws.onmessage = (event) => {
+                const message = JSON.parse(event.data);
+
+                if (message.type === 'joined') {
+                    playerId = message.playerId;
+                    mapSize = message.mapSize;
+                } else if (message.type === 'state') {
+                    gameState = message.data;
+                    updateLeaderboard();
+                }
+            };
+
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+            };
+
+            ws.onclose = () => {
+                console.log('WebSocket connection closed');
+            };
+
+            // Start render loop
+            requestAnimationFrame(render);
+        }
+
+        // Render game
+        function render() {
+            // Clear canvas
+            ctx.fillStyle = '#f0f0f0';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw grid
+            ctx.strokeStyle = '#ddd';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= mapSize; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, mapSize);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(mapSize, i);
+                ctx.stroke();
+            }
+
+            // Draw all players
+            gameState.players.forEach(player => {
+                // Draw territory
+                player.territory.forEach(polygon => {
+                    if (polygon.length > 2) {
+                        ctx.fillStyle = player.color;
+                        ctx.beginPath();
+                        ctx.moveTo(polygon[0].x, polygon[0].y);
+                        for (let i = 1; i < polygon.length; i++) {
+                            ctx.lineTo(polygon[i].x, polygon[i].y);
+                        }
+                        ctx.closePath();
+                        ctx.fill();
+
+                        // Draw territory border
+                        ctx.strokeStyle = '#000';
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                    }
+                });
+
+                // Draw trail
+                if (player.trail.length > 1) {
+                    ctx.strokeStyle = player.color;
+                    ctx.lineWidth = 6;
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    ctx.beginPath();
+                    ctx.moveTo(player.trail[0].x, player.trail[0].y);
+                    for (let i = 1; i < player.trail.length; i++) {
+                        ctx.lineTo(player.trail[i].x, player.trail[i].y);
+                    }
+                    ctx.stroke();
+
+                    // Draw trail border
+                    ctx.strokeStyle = '#000';
+                    ctx.lineWidth = 8;
+                    ctx.stroke();
+                    ctx.strokeStyle = player.color;
+                    ctx.lineWidth = 6;
+                    ctx.stroke();
+                }
+
+                // Draw player
+                if (player.alive) {
+                    ctx.fillStyle = player.color;
+                    ctx.strokeStyle = '#000';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(player.position.x, player.position.y, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Draw player name
+                    ctx.fillStyle = '#000';
+                    ctx.font = 'bold 14px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(player.username, player.position.x, player.position.y - 25);
+                }
+
+                // Update HUD if this is current player
+                if (player.id === playerId) {
+                    document.getElementById('score').textContent = `Territory: ${player.score}%`;
+
+                    // Check if player died
+                    if (!player.alive) {
+                        document.getElementById('finalScore').textContent = player.score;
+                        document.getElementById('deathScreen').style.display = 'block';
+                    }
+                }
+            });
+
+            requestAnimationFrame(render);
+        }
+
+        // Update leaderboard
+        function updateLeaderboard() {
+            const sortedPlayers = [...gameState.players]
+                .filter(p => p.alive)
+                .sort((a, b) => b.score - a.score)
+                .slice(0, 10);
+
+            const leaderboardHtml = sortedPlayers.map((player, index) => `
+                <div class="leaderboard-entry">
+                    <div class="player-name">
+                        <div class="player-color-dot" style="background-color: ${player.color}"></div>
+                        <span>${index + 1}. ${player.username}</span>
+                    </div>
+                    <span>${player.score}%</span>
+                </div>
+            `).join('');
+
+            document.getElementById('leaderboardList').innerHTML = leaderboardHtml;
+        }
+
+        // Respawn
+        function respawn() {
+            document.getElementById('deathScreen').style.display = 'none';
+            if (ws) {
+                ws.close();
+            }
+            window.location.reload();
+        }
+    </script>
+</body>
+</html>
